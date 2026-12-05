@@ -60,5 +60,6 @@
   "jei_biome.tooltip.ore_height.middle_common": "分布倾向：中间高度更常见，两端较少",
   "jei_biome.tooltip.ore_height.even": "分布倾向：范围内概率基本相同",
   "jei_biome.tooltip.ore_height.fixed": "分布倾向：固定高度",
-  "jei_biome.tooltip.ore_height.custom": "分布倾向：自定义高度规则"
+  "jei_biome.tooltip.ore_height.custom": "分布倾向：自定义高度规则",
+  "jei_biome.tooltip.slime_surface_note": "地表可自然生成（其他主世界群系仅限地下史莱姆区块）"
 }
