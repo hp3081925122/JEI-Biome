@@ -1,5 +1,6 @@
 package com.jei_biome.jei;
 
+import com.jei_biome.client.JeiBiomeUiRenderer;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -72,8 +73,9 @@ public final class BiomeBlockScrollWidget implements ISlottedRecipeWidget, IJeiI
     @Override
     public void drawWidget(GuiGraphics guiGraphics, double mouseX, double mouseY) {
         BiomeBlockRecipeCategory.drawPanel(guiGraphics, 0, 0, width, height);
-        scrollbarBackground.draw(guiGraphics, scrollbarArea);
-        scrollbarMarker.draw(guiGraphics, getScrollbarMarkerArea());
+        JeiBiomeUiRenderer.drawScrollbarTrack(guiGraphics, scrollbarArea.x(), scrollbarArea.y(), scrollbarArea.width(), scrollbarArea.height(), () -> scrollbarBackground.draw(guiGraphics, scrollbarArea));
+        ImmutableRect2i markerArea = getScrollbarMarkerArea();
+        JeiBiomeUiRenderer.drawScrollbarThumb(guiGraphics, markerArea.x(), markerArea.y(), markerArea.width(), markerArea.height(), () -> scrollbarMarker.draw(guiGraphics, markerArea));
 
         PoseStack poseStack = guiGraphics.pose();
         ScreenRectangle scissorArea = MathUtil.transform(contentsArea, poseStack.last().pose());

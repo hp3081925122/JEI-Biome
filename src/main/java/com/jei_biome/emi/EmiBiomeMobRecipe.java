@@ -81,7 +81,7 @@ public final class EmiBiomeMobRecipe implements EmiRecipe {
         ItemStack focusedDropStack = focusedDropStack();
         List<BiomeMobRecipe.MobDisplayEntry> dropSourceEntries = visibleDropSourceEntries(focusedDropStack);
         if (!dropSourceEntries.isEmpty()) {
-            int slotY = builder.addWrappedText(dropSourceTitle(focusedDropStack), 4, y, EmiBiomeText.SECTION_COLOR);
+            int slotY = builder.addWrappedText(dropSourceTitle(focusedDropStack), 4, y, EmiBiomeText.sectionColor());
             int slotIndex = 0;
             for (BiomeMobRecipe.MobDisplayEntry mobEntry : dropSourceEntries) {
                 int x = 4 + slotIndex % EmiBiomeText.GRID_COLUMNS * EmiBiomeText.SLOT_SIZE;
@@ -99,7 +99,7 @@ public final class EmiBiomeMobRecipe implements EmiRecipe {
         }
         for (var entry : groupedEntries().entrySet()) {
             Component title = categoryName(entry.getKey());
-            int slotY = builder.addWrappedText(title, 4, y, EmiBiomeText.SECTION_COLOR);
+            int slotY = builder.addWrappedText(title, 4, y, EmiBiomeText.sectionColor());
             List<BiomeMobRecipe.MobDisplayEntry> entries = entry.getValue();
             int slotIndex = 0;
             for (BiomeMobRecipe.MobDisplayEntry mobEntry : entries) {
@@ -136,6 +136,9 @@ public final class EmiBiomeMobRecipe implements EmiRecipe {
         tooltip.add(Component.translatable("jei_biome.tooltip.mob_spawn").withStyle(ChatFormatting.GOLD));
         if (hasDropItems(entry)) {
             tooltip.add(Component.translatable("jei_biome.tooltip.mob_drop_lookup").withStyle(ChatFormatting.DARK_GREEN));
+        }
+        if (recipe.entry().allowsSurfaceSlimeSpawns && "minecraft:slime".equals(entry.data().entityId)) {
+            tooltip.add(Component.translatable("jei_biome.tooltip.slime_surface_note").withStyle(ChatFormatting.GREEN));
         }
         for (int index = 0; index < entry.spawns().size(); index++) {
             if (index > 0) {

@@ -60,5 +60,6 @@
   "jei_biome.tooltip.ore_height.middle_common": "分佈：越接近中部越常見，兩端較稀少",
   "jei_biome.tooltip.ore_height.even": "分佈：在此範圍內大致均勻分佈",
   "jei_biome.tooltip.ore_height.fixed": "分佈：固定高度",
-  "jei_biome.tooltip.ore_height.custom": "分佈：自訂高度規則"
+  "jei_biome.tooltip.ore_height.custom": "分佈：自訂高度規則",
+  "jei_biome.tooltip.slime_surface_note": "地表可自然生成（其他主世界生態域僅限地下史萊姆區塊）"
 }

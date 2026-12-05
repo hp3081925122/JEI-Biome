@@ -1,6 +1,8 @@
 package com.jei_biome.jei;
 
 import com.jei_biome.Jei_biome;
+import com.jei_biome.client.JeiBiomeUiRenderer;
+import com.jei_biome.config.JeiBiomeConfig;
 import com.jei_biome.data.BiomeBlockIndexCache;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -225,9 +227,10 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
         if (count <= 0) {
             return y;
         }
+        int sectionColor = JeiBiomeConfig.uiTheme().resolveSectionTextColor(0xFF555555);
         List<FormattedCharSequence> titleLines = font.split(title, TEXT_WIDTH);
         for (int index = 0; index < titleLines.size(); index++) {
-            guiGraphics.drawString(font, titleLines.get(index), x + 4, y + index * TITLE_LINE_HEIGHT, 0xFF555555, false);
+            guiGraphics.drawString(font, titleLines.get(index), x + 4, y + index * TITLE_LINE_HEIGHT, sectionColor, false);
         }
         int titleHeight = getTitleHeight(font, title);
         if (count <= 0) {
@@ -294,18 +297,15 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
     }
 
     private static void drawHeader(GuiGraphics guiGraphics, Font font, Component name) {
+        int headerColor = JeiBiomeConfig.uiTheme().resolveHeaderTextColor(0xFF2B2B2B);
         List<FormattedCharSequence> lines = getHeaderLines(font, name);
         for (int index = 0; index < lines.size(); index++) {
-            guiGraphics.drawString(font, lines.get(index), 4, HEADER_Y + index * TITLE_LINE_HEIGHT, 0xFF2B2B2B, false);
+            guiGraphics.drawString(font, lines.get(index), 4, HEADER_Y + index * TITLE_LINE_HEIGHT, headerColor, false);
         }
     }
 
     static void drawPanel(GuiGraphics guiGraphics, int x, int y, int width, int height) {
-        guiGraphics.fill(x, y, x + width, y + height, 0xFFE3E3E3);
-        guiGraphics.fill(x, y, x + width, y + 1, 0xFFF8F8F8);
-        guiGraphics.fill(x, y, x + 1, y + height, 0xFFF8F8F8);
-        guiGraphics.fill(x + width - 1, y, x + width, y + height, 0xFF8A8A8A);
-        guiGraphics.fill(x, y + height - 1, x + width, y + height, 0xFF8A8A8A);
+        JeiBiomeUiRenderer.drawPanel(guiGraphics, x, y, width, height);
     }
 
     static int getScrollbarWidth() {

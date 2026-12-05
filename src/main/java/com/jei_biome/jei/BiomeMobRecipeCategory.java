@@ -1,6 +1,8 @@
 package com.jei_biome.jei;
 
 import com.jei_biome.Jei_biome;
+import com.jei_biome.client.JeiBiomeUiRenderer;
+import com.jei_biome.config.JeiBiomeConfig;
 import com.jei_biome.data.BiomeBlockIndexCache;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -93,14 +95,14 @@ public final class BiomeMobRecipeCategory implements IRecipeCategory<BiomeMobRec
             builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 0, 0)
                     .setStandardSlotBackground()
                     .addItemStack(entry.stack())
-                    .addRichTooltipCallback((recipeSlotView, tooltip) -> addMobEntryTooltip(tooltip, entry));
+                    .addRichTooltipCallback((recipeSlotView, tooltip) -> addMobEntryTooltip(tooltip, recipe.entry(), entry));
         }
         for (BiomeMobRecipe.MobDisplayEntry entry : recipe.mobEntries()) {
             if (!entry.stack().isEmpty()) {
                 builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 0, 0)
                         .setStandardSlotBackground()
                         .addItemStack(entry.stack())
-                        .addRichTooltipCallback((recipeSlotView, tooltip) -> addMobEntryTooltip(tooltip, entry));
+                        .addRichTooltipCallback((recipeSlotView, tooltip) -> addMobEntryTooltip(tooltip, recipe.entry(), entry));
             }
         }
         if (!recipe.lookupStacks().isEmpty()) {
@@ -126,11 +128,12 @@ public final class BiomeMobRecipeCategory implements IRecipeCategory<BiomeMobRec
 
     static void drawScrollableContents(BiomeMobRecipe recipe, ItemStack focusedDropStack, GuiGraphics guiGraphics, int x, int y) {
         Font font = Minecraft.getInstance().font;
+        int sectionColor = JeiBiomeConfig.uiTheme().resolveSectionTextColor(0xFF555555);
         int currentY = y + 4;
         List<BiomeMobRecipe.MobDisplayEntry> dropSourceEntries = getVisibleDropSourceEntries(recipe, focusedDropStack);
         if (!dropSourceEntries.isEmpty()) {
             Component title = getDropSourceTitle(focusedDropStack);
-            currentY += drawWrappedText(guiGraphics, font, title, x + 4, currentY, 0xFF555555);
+            currentY += drawWrappedText(guiGraphics, font, title, x + 4, currentY, sectionColor);
             int rows = Math.max(1, (dropSourceEntries.size() + GRID_COLUMNS - 1) / GRID_COLUMNS);
             currentY += rows * SLOT_SIZE + SECTION_GAP;
         }
@@ -142,7 +145,7 @@ public final class BiomeMobRecipeCategory implements IRecipeCategory<BiomeMobRec
         for (BiomeMobRecipe.MobDisplayEntry entry : recipe.mobEntries()) {
             if (!entry.data().category.equals(currentCategory)) {
                 currentCategory = entry.data().category;
-                currentY += drawWrappedText(guiGraphics, font, translateOrLiteral("jei_biome.mob_category." + currentCategory, currentCategory), x + 4, currentY, 0xFF555555);
+                currentY += drawWrappedText(guiGraphics, font, translateOrLiteral("jei_biome.mob_category." + currentCategory, currentCategory), x + 4, currentY, sectionColor);
             }
             if (isLastEntryInCategory(recipe, entry)) {
                 currentY += getCategoryGridHeight(recipe, currentCategory) + SECTION_GAP;
@@ -225,10 +228,13 @@ public final class BiomeMobRecipeCategory implements IRecipeCategory<BiomeMobRec
         return Component.literal(rawBiomeId);
     }
 
-    private static void addMobEntryTooltip(ITooltipBuilder tooltip, BiomeMobRecipe.MobDisplayEntry entry) {
+    private static void addMobEntryTooltip(ITooltipBuilder tooltip, BiomeBlockIndexCache.BiomeEntry biomeEntry, BiomeMobRecipe.MobDisplayEntry entry) {
         tooltip.add(Component.translatable("jei_biome.tooltip.mob_spawn").withStyle(ChatFormatting.GOLD));
         if (hasDropItems(entry)) {
             tooltip.add(Component.translatable("jei_biome.tooltip.mob_drop_lookup").withStyle(ChatFormatting.DARK_GREEN));
+        }
+        if (biomeEntry != null && biomeEntry.allowsSurfaceSlimeSpawns && "minecraft:slime".equals(entry.data().entityId)) {
+            tooltip.add(Component.translatable("jei_biome.tooltip.slime_surface_note").withStyle(ChatFormatting.GREEN));
         }
         for (int index = 0; index < entry.spawns().size(); index++) {
             if (index > 0) {
@@ -384,18 +390,15 @@ public final class BiomeMobRecipeCategory implements IRecipeCategory<BiomeMobRec
     }
 
     private static void drawHeader(GuiGraphics guiGraphics, Font font, Component name) {
+        int headerColor = JeiBiomeConfig.uiTheme().resolveHeaderTextColor(0xFF2B2B2B);
         List<FormattedCharSequence> lines = getHeaderLines(font, name);
         for (int index = 0; index < lines.size(); index++) {
-            guiGraphics.drawString(font, lines.get(index), 4, HEADER_Y + index * TITLE_LINE_HEIGHT, 0xFF2B2B2B, false);
+            guiGraphics.drawString(font, lines.get(index), 4, HEADER_Y + index * TITLE_LINE_HEIGHT, headerColor, false);
         }
     }
 
     static void drawPanel(GuiGraphics guiGraphics, int x, int y, int width, int height) {
-        guiGraphics.fill(x, y, x + width, y + height, 0xFFE3E3E3);
-        guiGraphics.fill(x, y, x + width, y + 1, 0xFFF8F8F8);
-        guiGraphics.fill(x, y, x + 1, y + height, 0xFFF8F8F8);
-        guiGraphics.fill(x + width - 1, y, x + width, y + height, 0xFF8A8A8A);
-        guiGraphics.fill(x, y + height - 1, x + width, y + height, 0xFF8A8A8A);
+        JeiBiomeUiRenderer.drawPanel(guiGraphics, x, y, width, height);
     }
 
     record SlotPlacement(int x, int y) {
