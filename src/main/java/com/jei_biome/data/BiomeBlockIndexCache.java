@@ -8,7 +8,7 @@ import java.util.List;
 
 public final class BiomeBlockIndexCache {
 
-    public static final int CURRENT_VERSION = 8;
+    public static final int CURRENT_VERSION = 9;
     public static final Gson GSON = new GsonBuilder()
             .disableHtmlEscaping()
             .setPrettyPrinting()
@@ -20,6 +20,7 @@ public final class BiomeBlockIndexCache {
 
     public static final class BiomeEntry {
         public String biomeId = "";
+        public boolean allowsSurfaceSlimeSpawns;
         public int placedFeatureCount;
         public List<String> placedFeatureIds = new ArrayList<>();
         public List<String> configuredFeatureIds = new ArrayList<>();

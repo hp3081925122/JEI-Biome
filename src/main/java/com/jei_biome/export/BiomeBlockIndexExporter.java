@@ -14,6 +14,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -82,6 +83,9 @@ public final class BiomeBlockIndexExporter {
         for (var biomeEntry : biomeRegistry.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().location().toString())).toList()) {
             BiomeBlockIndexCache.BiomeEntry exportedBiome = new BiomeBlockIndexCache.BiomeEntry();
             exportedBiome.biomeId = biomeEntry.getKey().location().toString();
+            exportedBiome.allowsSurfaceSlimeSpawns = biomeRegistry.getHolder(biomeEntry.getKey())
+                    .map(holder -> holder.is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS))
+                    .orElse(false);
             LinkedHashSet<String> placedFeatureIds = new LinkedHashSet<>();
             LinkedHashSet<String> configuredFeatureIds = new LinkedHashSet<>();
             LinkedHashSet<String> terrainBlocks = new LinkedHashSet<>();

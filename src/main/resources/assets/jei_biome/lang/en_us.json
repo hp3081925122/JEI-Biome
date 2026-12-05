@@ -57,5 +57,6 @@
   "jei_biome.tooltip.ore_height.middle_common": "Distribution: more common near the middle, rarer near the ends",
   "jei_biome.tooltip.ore_height.even": "Distribution: about even across this range",
   "jei_biome.tooltip.ore_height.fixed": "Distribution: fixed height",
-  "jei_biome.tooltip.ore_height.custom": "Distribution: custom height rule"
+  "jei_biome.tooltip.ore_height.custom": "Distribution: custom height rule",
+  "jei_biome.tooltip.slime_surface_note": "Spawns on surface here (other Overworld biomes only in underground slime chunks)"
 }

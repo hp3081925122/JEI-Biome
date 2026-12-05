@@ -1,5 +1,6 @@
 package com.jei_biome.emi;
 
+import com.jei_biome.config.JeiBiomeConfig;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,7 @@ import java.util.List;
 public final class EmiBiomeScrollWidget extends EmiScrollPanelWidget {
 
     public EmiBiomeScrollWidget(EmiRecipe recipe, List<EmiScrollEntry> entries, int x, int y, int width, int height) {
-        super(recipe, entries, x, y, width, height);
+        super(recipe, entries, x, y, width, height, JeiBiomeConfig::uiTheme);
     }
 
     public static Builder builder() {

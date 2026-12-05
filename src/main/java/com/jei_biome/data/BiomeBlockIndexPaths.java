@@ -17,4 +17,9 @@ public final class BiomeBlockIndexPaths {
     public static Path getConfigPath() {
         return FMLPaths.CONFIGDIR.get().resolve("jei_biome").resolve("features.toml");
     }
+
+    // 返回 JEI Biome 专属本地背景/滚轮图片目录路径。
+    public static Path getLocalTexturesDir() {
+        return FMLPaths.CONFIGDIR.get().resolve("jei_biome").resolve("textures");
+    }
 }

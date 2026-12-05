@@ -1,6 +1,7 @@
 package com.jei_biome.jei;
 
 import com.jei_biome.Jei_biome;
+import com.jei_biome.config.JeiBiomeConfig;
 import com.jei_biome.data.BiomeBlockIndexCache;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -117,6 +118,7 @@ public final class BiomeBlockRecipeCategory extends AbstractJeiCategory<BiomeBlo
                 .contentHeight(getTotalContentHeight(recipe, focusedBlockStack))
                 .slots(contentSlots, getSlotPlacements(recipe, focusedBlockStack))
                 .contentDrawer((guiGraphics, visibleTop, visibleBottom) -> drawScrollableContents(recipe, focusedBlockStack, guiGraphics, 0, 0))
+                .theme(JeiBiomeConfig::uiTheme)
                 .build()
                 .register(builder, contentSlots);
     }
@@ -211,9 +213,10 @@ public final class BiomeBlockRecipeCategory extends AbstractJeiCategory<BiomeBlo
         if (count <= 0) {
             return y;
         }
+        int sectionColor = JeiBiomeConfig.uiTheme().resolveSectionTextColor(0xFF555555);
         List<FormattedCharSequence> titleLines = font.split(title, TEXT_WIDTH);
         for (int index = 0; index < titleLines.size(); index++) {
-            guiGraphics.drawString(font, titleLines.get(index), x + 4, y + index * TITLE_LINE_HEIGHT, 0xFF555555, false);
+            guiGraphics.drawString(font, titleLines.get(index), x + 4, y + index * TITLE_LINE_HEIGHT, sectionColor, false);
         }
         return y + getSectionHeight(font, title, stacks.size());
     }
@@ -276,9 +279,10 @@ public final class BiomeBlockRecipeCategory extends AbstractJeiCategory<BiomeBlo
     }
 
     private static void drawHeader(GuiGraphics guiGraphics, Font font, Component name) {
+        int headerColor = JeiBiomeConfig.uiTheme().resolveHeaderTextColor(0xFF2B2B2B);
         List<FormattedCharSequence> lines = getHeaderLines(font, name);
         for (int index = 0; index < lines.size(); index++) {
-            guiGraphics.drawString(font, lines.get(index), 4, HEADER_Y + index * TITLE_LINE_HEIGHT, 0xFF2B2B2B, false);
+            guiGraphics.drawString(font, lines.get(index), 4, HEADER_Y + index * TITLE_LINE_HEIGHT, headerColor, false);
         }
     }
 

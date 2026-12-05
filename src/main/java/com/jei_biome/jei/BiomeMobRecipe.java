@@ -1,6 +1,7 @@
 package com.jei_biome.jei;
 
 import com.jei_biome.Jei_biome;
+import com.jei_biome.config.JeiBiomeConfig;
 import com.jei_biome.data.BiomeBlockIndexCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -28,7 +29,7 @@ public final class BiomeMobRecipe {
     public BiomeMobRecipe(BiomeBlockIndexCache.BiomeEntry entry) {
         this.entry = entry;
         this.id = ResourceLocation.fromNamespaceAndPath(Jei_biome.MODID, "mobs_" + entry.biomeId.toLowerCase(Locale.ROOT).replace(':', '_').replace('/', '_'));
-        this.mobEntries = buildMobEntries(entry.mobSpawns);
+        this.mobEntries = buildMobEntries(entry);
         LinkedHashMap<Item, ItemStack> lookup = new LinkedHashMap<>();
         for (MobDisplayEntry mobEntry : mobEntries) {
             if (!mobEntry.stack().isEmpty()) {
@@ -67,13 +68,18 @@ public final class BiomeMobRecipe {
         return List.copyOf(copies);
     }
 
-    private static List<MobDisplayEntry> buildMobEntries(List<BiomeBlockIndexCache.MobSpawnEntry> entries) {
+    private static List<MobDisplayEntry> buildMobEntries(BiomeBlockIndexCache.BiomeEntry biomeEntry) {
+        List<BiomeBlockIndexCache.MobSpawnEntry> entries = biomeEntry == null ? null : biomeEntry.mobSpawns;
         if (entries == null || entries.isEmpty()) {
             return List.of();
         }
+        boolean filterSlimeChunk = JeiBiomeConfig.excludeSlimeChunkSpawns() && !biomeEntry.allowsSurfaceSlimeSpawns;
         LinkedHashMap<String, List<BiomeBlockIndexCache.MobSpawnEntry>> groupedEntries = new LinkedHashMap<>();
         for (BiomeBlockIndexCache.MobSpawnEntry entry : entries) {
             if (entry == null || entry.entityId == null || entry.entityId.isBlank()) {
+                continue;
+            }
+            if (filterSlimeChunk && "minecraft:slime".equals(entry.entityId)) {
                 continue;
             }
             groupedEntries.computeIfAbsent(entry.entityId, ignored -> new ArrayList<>()).add(entry);

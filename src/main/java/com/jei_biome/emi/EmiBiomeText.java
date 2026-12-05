@@ -1,5 +1,6 @@
 package com.jei_biome.emi;
 
+import com.jei_biome.config.JeiBiomeConfig;
 import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -55,10 +56,19 @@ final class EmiBiomeText {
         return lines.size() > TITLE_MAX_LINES ? lines.subList(0, TITLE_MAX_LINES) : lines;
     }
 
+    static int titleColor() {
+        return JeiBiomeConfig.uiTheme().resolveHeaderTextColor(TITLE_COLOR);
+    }
+
+    static int sectionColor() {
+        return JeiBiomeConfig.uiTheme().resolveSectionTextColor(SECTION_COLOR);
+    }
+
     static int addTitle(WidgetHolder widgets, Component title) {
+        int color = titleColor();
         List<FormattedCharSequence> lines = titleLines(title);
         for (int index = 0; index < lines.size(); index++) {
-            widgets.addText(lines.get(index), TITLE_X, TITLE_Y + index * LINE_HEIGHT, TITLE_COLOR, false);
+            widgets.addText(lines.get(index), TITLE_X, TITLE_Y + index * LINE_HEIGHT, color, false);
         }
         return TITLE_Y + Math.max(1, lines.size()) * LINE_HEIGHT + TITLE_GAP;
     }
