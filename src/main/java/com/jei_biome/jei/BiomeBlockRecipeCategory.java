@@ -2,34 +2,38 @@ package com.jei_biome.jei;
 
 import com.jei_biome.Jei_biome;
 import com.jei_biome.data.BiomeBlockIndexCache;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.hp.hpslib.jei.compat.AbstractJeiCategory;
+import org.hp.hpslib.jei.compat.JeiRecipeKey;
+import org.hp.hpslib.jei.compat.JeiSlotCompat;
+import org.hp.hpslib.jei.widget.ScrollableSlotPanelWidget;
+import org.hp.hpslib.jei.widget.SlotPlacement;
+import org.hp.hpslib.layout.JeiLayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBlockRecipe> {
+// 展示群系方块、矿物分布、掉落物与刷怪蛋的 JEI 分类页面。
+public final class BiomeBlockRecipeCategory extends AbstractJeiCategory<BiomeBlockRecipe> {
 
-    public static final RecipeType<BiomeBlockRecipe> TYPE = RecipeType.create(Jei_biome.MODID, "biome_blocks", BiomeBlockRecipe.class);
+    public static final JeiRecipeKey<BiomeBlockRecipe> RECIPE_KEY = JeiRecipeKey.create(Jei_biome.MODID, "biome_blocks", BiomeBlockRecipe.class);
 
     private static final int WIDTH = 188;
     private static final int MAX_HEIGHT = 170;
@@ -48,25 +52,9 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
     private static final int SECTION_GAP = 8;
     private static final int CONTENT_PADDING_BOTTOM = 6;
     private static final int TEXT_WIDTH = CONTENT_WIDTH - SCROLLBAR_WIDTH - 8;
-    private final IDrawable icon;
 
     public BiomeBlockRecipeCategory(IGuiHelper guiHelper) {
-        this.icon = guiHelper.createDrawableItemStack(new ItemStack(Items.GRASS_BLOCK));
-    }
-
-    @Override
-    public RecipeType<BiomeBlockRecipe> getRecipeType() {
-        return TYPE;
-    }
-
-    @Override
-    public Component getTitle() {
-        return Component.translatable("jei_biome.category.biome_blocks");
-    }
-
-    @Override
-    public IDrawable getIcon() {
-        return icon;
+        super(RECIPE_KEY, Component.translatable("jei_biome.category.biome_blocks"), guiHelper.createDrawableItemStack(new ItemStack(Items.GRASS_BLOCK)));
     }
 
     @Override
@@ -76,11 +64,11 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
 
     @Override
     public int getHeight() {
-        return JeiBiomeLayout.fitHeight(MAX_HEIGHT, MIN_HEIGHT);
+        return JeiLayout.fitHeight(MAX_HEIGHT, MIN_HEIGHT);
     }
 
     @Override
-    public ResourceLocation getRegistryName(BiomeBlockRecipe recipe) {
+    protected ResourceLocation getRecipeId(BiomeBlockRecipe recipe) {
         return recipe.id();
     }
 
@@ -94,9 +82,7 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
         addSectionSlots(builder, withoutBlockStack(recipe.surfaceFeatureStacks(), focusedBlockStack));
         addSectionSlots(builder, withoutBlockStack(recipe.undergroundFeatureStacks(), focusedBlockStack));
         for (ItemStack stack : withoutBlockStack(recipe.oreStacks(), focusedBlockStack)) {
-            builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 0, 0)
-                    .setStandardSlotBackground()
-                    .addItemStack(stack)
+            JeiSlotCompat.addItem(builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 0, 0).setStandardSlotBackground(), stack)
                     .addRichTooltipCallback((recipeSlotView, tooltip) -> {
                         List<BiomeBlockIndexCache.OreDistributionLine> lines = recipe.getOreDistributionLines(stack);
                         if (!lines.isEmpty()) {
@@ -112,10 +98,8 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
         }
         addSectionSlots(builder, recipe.mobDropStacks());
         addSectionSlots(builder, recipe.mobSpawnEggStacks());
-        if (!recipe.lookupStacks().isEmpty()) {
-            builder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStacks(recipe.lookupStacks());
-            builder.addInvisibleIngredients(RecipeIngredientRole.OUTPUT).addItemStacks(recipe.lookupStacks());
-        }
+        JeiSlotCompat.addInvisibleItems(builder, RecipeIngredientRole.INPUT, recipe.lookupStacks());
+        JeiSlotCompat.addInvisibleItems(builder, RecipeIngredientRole.OUTPUT, recipe.lookupStacks());
     }
 
     @Override
@@ -127,10 +111,14 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, BiomeBlockRecipe recipe, IFocusGroup focuses) {
         List<IRecipeSlotDrawable> contentSlots = builder.getRecipeSlots().getSlots();
+        ItemStack focusedBlockStack = getFocusedBlockStack(recipe, focuses);
         int contentY = getContentY(getBiomeName(recipe.entry().biomeId));
-        BiomeBlockScrollWidget widget = new BiomeBlockScrollWidget(recipe, getFocusedBlockStack(recipe, focuses), CONTENT_X, contentY, CONTENT_WIDTH, getHeight() - contentY, contentSlots);
-        builder.addSlottedWidget(widget, contentSlots);
-        builder.addInputHandler(widget);
+        ScrollableSlotPanelWidget.builder(CONTENT_X, contentY, CONTENT_WIDTH, getHeight() - contentY)
+                .contentHeight(getTotalContentHeight(recipe, focusedBlockStack))
+                .slots(contentSlots, getSlotPlacements(recipe, focusedBlockStack))
+                .contentDrawer((guiGraphics, visibleTop, visibleBottom) -> drawScrollableContents(recipe, focusedBlockStack, guiGraphics, 0, 0))
+                .build()
+                .register(builder, contentSlots);
     }
 
     static void drawScrollableContents(BiomeBlockRecipe recipe, ItemStack focusedBlockStack, GuiGraphics guiGraphics, int x, int y) {
@@ -214,9 +202,7 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
 
     private static void addSectionSlots(IRecipeLayoutBuilder builder, List<ItemStack> stacks) {
         for (ItemStack stack : stacks) {
-            builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 0, 0)
-                    .setStandardSlotBackground()
-                    .addItemStack(stack);
+            JeiSlotCompat.addItem(builder.addSlot(RecipeIngredientRole.RENDER_ONLY, 0, 0).setStandardSlotBackground(), stack);
         }
     }
 
@@ -228,10 +214,6 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
         List<FormattedCharSequence> titleLines = font.split(title, TEXT_WIDTH);
         for (int index = 0; index < titleLines.size(); index++) {
             guiGraphics.drawString(font, titleLines.get(index), x + 4, y + index * TITLE_LINE_HEIGHT, 0xFF555555, false);
-        }
-        int titleHeight = getTitleHeight(font, title);
-        if (count <= 0) {
-            guiGraphics.drawString(font, Component.translatable("jei_biome.label.empty"), x + 8, y + titleHeight, 0xFF888888, false);
         }
         return y + getSectionHeight(font, title, stacks.size());
     }
@@ -300,18 +282,6 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
         }
     }
 
-    static void drawPanel(GuiGraphics guiGraphics, int x, int y, int width, int height) {
-        guiGraphics.fill(x, y, x + width, y + height, 0xFFE3E3E3);
-        guiGraphics.fill(x, y, x + width, y + 1, 0xFFF8F8F8);
-        guiGraphics.fill(x, y, x + 1, y + height, 0xFFF8F8F8);
-        guiGraphics.fill(x + width - 1, y, x + width, y + height, 0xFF8A8A8A);
-        guiGraphics.fill(x, y + height - 1, x + width, y + height, 0xFF8A8A8A);
-    }
-
-    static int getScrollbarWidth() {
-        return SCROLLBAR_WIDTH;
-    }
-
     private static Component getBiomeName(String rawBiomeId) {
         ResourceLocation biomeId = ResourceLocation.tryParse(rawBiomeId);
         if (biomeId != null) {
@@ -321,8 +291,5 @@ public final class BiomeBlockRecipeCategory implements IRecipeCategory<BiomeBloc
             }
         }
         return Component.literal(rawBiomeId);
-    }
-
-    record SlotPlacement(int x, int y) {
     }
 }

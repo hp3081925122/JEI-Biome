@@ -7,6 +7,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import org.hp.hpslib.layout.EmiLayout;
 
 import java.util.List;
 import java.util.Locale;
@@ -46,7 +47,7 @@ final class EmiBiomeText {
     }
 
     static int recipeHeight() {
-        return Math.max(MIN_RECIPE_HEIGHT, Math.min(MAX_RECIPE_HEIGHT, EmiBiomeLayout.maxRecipeHeight()));
+        return EmiLayout.fitHeight(MAX_RECIPE_HEIGHT, MIN_RECIPE_HEIGHT);
     }
 
     static List<FormattedCharSequence> titleLines(Component title) {

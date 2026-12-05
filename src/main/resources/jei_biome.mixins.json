@@ -5,11 +5,9 @@
   "compatibilityLevel": "JAVA_17",
   "plugin": "com.jei_biome.mixin.JeiBiomeMixinPlugin",
   "refmap": "jei_biome.refmap.json",
-  "mixins": [
-  ],
+  "mixins": [],
   "client": [
-    "emi.EmiApiMixin",
-    "emi.RecipeScreenMixin"
+    "emi.EmiApiMixin"
   ],
   "injectors": {
     "defaultRequire": 1
