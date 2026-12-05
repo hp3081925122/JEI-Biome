@@ -33,6 +33,7 @@
   "jei_biome.tooltip.mob_no_placement": "没有专门的生成位置规则",
   "jei_biome.tooltip.mob_spawn_rules_note": "还会受亮度、方块、空间等生物自身规则影响",
   "jei_biome.tooltip.mob_drop_lookup": "可通过此生物掉落物查询",
+  "jei_biome.tooltip.slime_surface_note": "地表可自然生成（其他主世界群系仅限地下史莱姆区块）",
   "jei_biome.mob_placement.on_ground": "地面上",
   "jei_biome.mob_placement.in_water": "水中",
   "jei_biome.mob_placement.no_restrictions": "无固定位置限制",

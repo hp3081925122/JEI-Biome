@@ -60,5 +60,6 @@
   "jei_biome.tooltip.ore_source.small": "小型礦脈",
   "jei_biome.tooltip.ore_source.rare": "稀有礦脈",
   "jei_biome.tooltip.ore_source.geode": "晶洞晶體",
-  "jei_biome.tooltip.ore_source": "來源：%s"
+  "jei_biome.tooltip.ore_source": "來源：%s",
+  "jei_biome.tooltip.slime_surface_note": "地表可自然生成（其他主世界生態域僅限地下史萊姆區塊）"
 }

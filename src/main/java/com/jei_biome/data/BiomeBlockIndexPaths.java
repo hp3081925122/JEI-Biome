@@ -13,8 +13,13 @@ public final class BiomeBlockIndexPaths {
         return FMLPaths.CONFIGDIR.get().resolve("jei_biome").resolve("biome_blocks.json");
     }
 
-    // 返回 JEI Biome 功能开关配置文件路径。
+    // 返回 JEI Biome 功能与外观配置文件路径。
     public static Path getConfigPath() {
         return FMLPaths.CONFIGDIR.get().resolve("jei_biome").resolve("features.toml");
+    }
+
+    // 返回 JEI Biome 专属本地背景/滚轮图片目录路径。
+    public static Path getLocalTexturesDir() {
+        return FMLPaths.CONFIGDIR.get().resolve("jei_biome").resolve("textures");
     }
 }
