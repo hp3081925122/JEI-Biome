@@ -144,5 +144,3 @@ public final class JeiBiomeConfig {
     private record CachedSettings(Settings settings, long lastModified) {
     }
 }
-    }
-}

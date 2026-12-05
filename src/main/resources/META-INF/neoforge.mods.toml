@@ -31,7 +31,14 @@ side = "BOTH"
 [[dependencies."${mod_id}"]]
 modId = "jei"
 type = "required"
-versionRange = "[19.70.0.469,)"
+versionRange = "${jei_version_range}"
 ordering = "AFTER"
-side = "BOTH"
+side = "CLIENT"
+
+[[dependencies."${mod_id}"]]
+modId = "hpslib"
+type = "required"
+versionRange = "${hpslib_version_range}"
+ordering = "AFTER"
+side = "CLIENT"
 

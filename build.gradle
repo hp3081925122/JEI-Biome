@@ -79,21 +79,20 @@ repositories {
 dependencies {
     if (localDependencyDir) {
         compileOnly files("${localDependencyDir}/jei-${minecraft_version}-common-api-${jei_version}.jar")
-        compileOnly files("${localDependencyDir}/jei-${minecraft_version}-common-${jei_version}.jar")
         compileOnly files("${localDependencyDir}/jei-${minecraft_version}-neoforge-api-${jei_version}.jar")
-        compileOnly files("${localDependencyDir}/jei-${minecraft_version}-neoforge-${jei_version}.jar")
         runtimeOnly files("${localDependencyDir}/jei-${minecraft_version}-neoforge-${jei_version}.jar")
         compileOnly files("${localDependencyDir}/emi-neoforge-${emi_version}-api.jar")
         compileOnly files("${localDependencyDir}/emi-neoforge-${emi_version}.jar")
         runtimeOnly files("${localDependencyDir}/emi-neoforge-${emi_version}.jar")
     } else {
+        compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
         compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-        compileOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
         runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
         compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
         compileOnly "dev.emi:emi-neoforge:${emi_version}"
         runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
     }
+    implementation "org.hp.hpslib:hpslib:${hpslib_version}"
 }
 
 tasks.named('processResources', ProcessResources).configure {
@@ -103,6 +102,8 @@ tasks.named('processResources', ProcessResources).configure {
             neo_version            : neo_version,
             neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
+            jei_version_range      : jei_version_range,
+            hpslib_version_range   : hpslib_version_range,
             emi_version_range      : emi_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,

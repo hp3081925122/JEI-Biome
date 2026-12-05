@@ -2,13 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.jei_biome.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_21",
   "refmap": "jei_biome.refmap.json",
-  "mixins": [
-  ],
+  "mixins": [],
   "client": [
-    "emi.EmiApiMixin",
-    "emi.RecipeScreenMixin"
+    "emi.EmiApiMixin"
   ],
   "injectors": {
     "defaultRequire": 1
