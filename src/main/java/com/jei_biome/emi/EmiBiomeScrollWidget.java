@@ -1,4 +1,5 @@
 package com.jei_biome.emi;
+import com.jei_biome.client.JeiBiomeUiRenderer;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -164,16 +165,15 @@ public final class EmiBiomeScrollWidget extends Widget implements EmiScrollableW
     }
 
     private void drawPanel(GuiGraphics guiGraphics) {
-        guiGraphics.fill(x, y, x + width, y + height, 0xFFE3E3E3);
-        guiGraphics.fill(x, y, x + width, y + 1, 0xFFF8F8F8);
-        guiGraphics.fill(x, y, x + 1, y + height, 0xFFF8F8F8);
-        guiGraphics.fill(x + width - 1, y, x + width, y + height, 0xFF8A8A8A);
-        guiGraphics.fill(x, y + height - 1, x + width, y + height, 0xFF8A8A8A);
+        JeiBiomeUiRenderer.drawPanel(guiGraphics, x, y, width, height);
     }
 
     private void drawScrollbar(GuiGraphics guiGraphics) {
-        scrollbarBackground.draw(guiGraphics, new ImmutableRect2i(x + width - SCROLLBAR_WIDTH, y, SCROLLBAR_WIDTH, height));
-        scrollbarMarker.draw(guiGraphics, new ImmutableRect2i(x + width - SCROLLBAR_WIDTH + 1, scrollbarThumbY(), SCROLLBAR_WIDTH - 2, scrollbarThumbHeight()));
+        int barX = x + width - SCROLLBAR_WIDTH;
+        JeiBiomeUiRenderer.drawScrollbarTrack(guiGraphics, barX, y, SCROLLBAR_WIDTH, height, () -> scrollbarBackground.draw(guiGraphics, new ImmutableRect2i(barX, y, SCROLLBAR_WIDTH, height)));
+        int thumbY = scrollbarThumbY();
+        int thumbH = scrollbarThumbHeight();
+        JeiBiomeUiRenderer.drawScrollbarThumb(guiGraphics, barX + 1, thumbY, SCROLLBAR_WIDTH - 2, thumbH, () -> scrollbarMarker.draw(guiGraphics, new ImmutableRect2i(barX + 1, thumbY, SCROLLBAR_WIDTH - 2, thumbH)));
     }
 
     private boolean isOverScrollbar(int mouseX, int mouseY) {

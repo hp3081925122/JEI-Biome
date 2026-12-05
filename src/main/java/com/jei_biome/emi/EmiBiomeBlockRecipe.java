@@ -124,7 +124,7 @@ public final class EmiBiomeBlockRecipe implements EmiRecipe {
         if (stacks.isEmpty()) {
             return y;
         }
-        int slotY = builder.addWrappedText(title, 4, y, EmiBiomeText.SECTION_COLOR);
+        int slotY = builder.addWrappedText(title, 4, y, EmiBiomeText.sectionColor());
         for (int index = 0; index < stacks.size(); index++) {
             ItemStack stack = stacks.get(index);
             int x = 4 + index % EmiBiomeText.GRID_COLUMNS * EmiBiomeText.SLOT_SIZE;
